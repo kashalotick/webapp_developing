@@ -11,7 +11,16 @@ Entities: Drivers, Races
 docker-compose up
 ```
 ```shell
+.\.venv\Scripts\activate.ps1
+```
+```shell
 uvicorn app.main:app --reload
+```
+```shell
+cd frontend
+```
+```shell
+npm run dev -- --port 3001
 ```
 
 ## DB

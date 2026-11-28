@@ -5,7 +5,12 @@ class ResponseDoc:
 
     def __init__(self) -> None:
         self.responses = {}
+        self.responses.update({422: self._response_value("Unprocessable entity")})
 
+
+    # def unprocessable_entity_422(self) -> "ResponseDoc":
+    #     self.responses.update({422: self._response_value("Unprocessable entity")})
+    #     return self
 
     def _response_value(self, description: str):
         return  {"description": description, "model": ErrorSchema}

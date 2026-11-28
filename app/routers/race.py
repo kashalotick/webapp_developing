@@ -8,13 +8,15 @@ from app.exceptions import BusinessException, ErrorSchema
 from app.responsedoc import ResponseDoc
 from app.schemas.driver import DriverRead, DriverInRace
 from app.schemas.race import RaceRead, RaceCreate, RaceUpdate, DriverRegistration
-from app.security import CurrentUserDep
+from app.security import Depends, current_user
+
+(current_user)
 from app.services.race_repository import RaceRepoDep
 
 race_router = APIRouter(prefix="/api/races", tags=["Races"])
 
 
-@race_router.post("", status_code=status.HTTP_201_CREATED, response_model=RaceRead, dependencies=[CurrentUserDep],
+@race_router.post("", status_code=status.HTTP_201_CREATED, response_model=RaceRead, dependencies=[Depends(current_user)],
                   responses=ResponseDoc().not_authorized_401().method_not_allowed_405().get_dict())
 async def create(body: RaceCreate, race_repo: RaceRepoDep) -> RaceRead:
     return await race_repo.add(body)
@@ -30,7 +32,7 @@ async def get_all(race_repo: RaceRepoDep, cache: CacheDep, page: Annotated[int, 
     return res
 
 
-@race_router.delete("", status_code=status.HTTP_204_NO_CONTENT, dependencies=[CurrentUserDep], responses=ResponseDoc()
+@race_router.delete("", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(current_user)], responses=ResponseDoc()
                     .not_authorized_401()
                     .method_not_allowed_405()
                     .get_dict(), )
@@ -53,7 +55,7 @@ async def get_by_id(race_id: int, race_repo: RaceRepoDep) -> RaceRead:
                    .not_found_404()
                    .not_authorized_401()
                    .method_not_allowed_405()
-                   .get_dict(), dependencies=[CurrentUserDep])
+                   .get_dict(), dependencies=[Depends(current_user)])
 async def patch_by_id(race_id: int, body: RaceUpdate, race_repo: RaceRepoDep) -> RaceRead:
     result = await race_repo.patch(race_id, body)
     if result is None:
@@ -65,7 +67,7 @@ async def patch_by_id(race_id: int, body: RaceUpdate, race_repo: RaceRepoDep) ->
                     .not_found_404()
                     .not_authorized_401()
                     .method_not_allowed_405()
-                    .get_dict(), dependencies=[CurrentUserDep])
+                    .get_dict(), dependencies=[Depends(current_user)])
 async def delete_by_id(race_id: int, race_repo: RaceRepoDep) -> None:
     result = await race_repo.delete(race_id)
     if not result:
@@ -96,7 +98,7 @@ async def get_all_drivers(
                   .not_authorized_401()
                   .conflict_409()
                   .method_not_allowed_405()
-                  .get_dict(), dependencies=[CurrentUserDep])
+                  .get_dict(), dependencies=[Depends(current_user)])
 async def register_driver(
         race_id: int,
         body: DriverRegistration,
@@ -110,7 +112,7 @@ async def register_driver(
                     .not_found_404()
                     .not_authorized_401()
                     .method_not_allowed_405()
-                    .get_dict(), dependencies=[CurrentUserDep])
+                    .get_dict(), dependencies=[Depends(current_user)])
 async def unregister_driver(
         race_id: int,
         driver_id: int,

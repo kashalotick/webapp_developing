@@ -17,6 +17,7 @@ class ErrorCode(enum.Enum):
     INVALID_CREDENTIALS = "Invalid credentials"
     NOT_AUTHENTICATED = "Not authenticated"
     INVALID_TOKEN = "Invalid token"
+    USER_ALREADY_EXISTS = "User already exists"
 
 
 error_status_code_map: dict[ErrorCode, int] = {
@@ -27,6 +28,7 @@ error_status_code_map: dict[ErrorCode, int] = {
     ErrorCode.INVALID_CREDENTIALS: 401,
     ErrorCode.NOT_AUTHENTICATED: 401,
     ErrorCode.INVALID_TOKEN: 401,
+    ErrorCode.USER_ALREADY_EXISTS: 409,
 
 }
 

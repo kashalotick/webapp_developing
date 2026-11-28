@@ -8,13 +8,15 @@ from app.exceptions import BusinessException, ErrorSchema
 from app.responsedoc import ResponseDoc
 from app.schemas.driver import DriverCreate, DriverRead, DriverUpdate, RatingDelta
 from app.schemas.race import RaceRead
-from app.security import CurrentUserDep
+from app.security import Depends, current_user
+
+(current_user)
 from app.services.driver_repository import DriverRepoDep
 
 driver_router = APIRouter(prefix="/api/drivers", tags=["Drivers"])
 
 
-@driver_router.post("", status_code=status.HTTP_201_CREATED, response_model=DriverRead, dependencies=[CurrentUserDep],
+@driver_router.post("", status_code=status.HTTP_201_CREATED, response_model=DriverRead, dependencies=[Depends(current_user)],
                     responses=ResponseDoc().not_authorized_401().method_not_allowed_405().get_dict())
 async def create(body: DriverCreate, driver_repo: DriverRepoDep) -> DriverRead:
     return await driver_repo.add(body)
@@ -31,7 +33,7 @@ async def get_all(driver_repo: DriverRepoDep, cache: CacheDep, page: Annotated[i
     return res
 
 
-@driver_router.delete("", status_code=status.HTTP_204_NO_CONTENT, dependencies=[CurrentUserDep],
+@driver_router.delete("", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(current_user)],
                       responses=ResponseDoc().not_authorized_401().method_not_allowed_405().get_dict(), )
 async def delete_all(driver_repo: DriverRepoDep):
     await driver_repo.clear()
@@ -53,7 +55,7 @@ async def get_by_id(driver_id: int, driver_repo: DriverRepoDep) -> DriverRead:
                      .not_found_404()
                      .not_authorized_401()
                      .method_not_allowed_405()
-                     .get_dict(), dependencies=[CurrentUserDep])
+                     .get_dict(), dependencies=[Depends(current_user)])
 async def patch_by_id(driver_id: int, body: DriverUpdate, driver_repo: DriverRepoDep) -> DriverRead:
     result = await driver_repo.patch(driver_id, body)
     if result is None:
@@ -65,7 +67,7 @@ async def patch_by_id(driver_id: int, body: DriverUpdate, driver_repo: DriverRep
                       .not_found_404()
                       .not_authorized_401()
                       .method_not_allowed_405()
-                      .get_dict(), dependencies=[CurrentUserDep])
+                      .get_dict(), dependencies=[Depends(current_user)])
 async def delete_by_id(driver_id: int, driver_repo: DriverRepoDep):
     result = await driver_repo.delete(driver_id)
     if not result:
@@ -98,7 +100,7 @@ async def get_all_races(
     .not_authorized_401()
     .method_not_allowed_405()
     .get_dict(),
-    dependencies=[CurrentUserDep])
+    dependencies=[Depends(current_user)])
 async def change_rating(
         driver_id: int,
         body: RatingDelta,
