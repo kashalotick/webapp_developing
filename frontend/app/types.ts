@@ -48,6 +48,11 @@ export type DriverUpdate = Partial<{
     number: number | null
 }>
 
+export interface DriverReadShort {
+    id: number
+    name: string
+}
+
 export interface RatingDelta {
     delta: number // -100..100
 }
@@ -63,6 +68,11 @@ export interface RaceCreate {
 
 export interface RaceRead extends RaceCreate {
     id: number
+}
+
+export interface RaceReadShort {
+    id: number
+    name: string
 }
 
 export type RaceUpdate = Partial<{
@@ -82,3 +92,4 @@ export interface DriverInRace {
     driver_id: number
     race_id: number
 }
+

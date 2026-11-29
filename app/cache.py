@@ -23,23 +23,23 @@ class TTLCache(AbstractTTLCache):
     def get(self, key: str) -> Any | None:
         item = self._data.get(key)
         if item is None:
-            self.logger.info(f"Cache miss for key: {key}")
+#             self.logger.info(f"Cache miss for key: {key}")
             return None
         expires_at, value = item
         if time.monotonic() > expires_at:
             del self._data[key]
-            self.logger.info(f"Cache miss for key: {key}")
+#             self.logger.info(f"Cache miss for key: {key}")
             return None
 
-        self.logger.info(f"Cache hit for key: {key}")
+#         self.logger.info(f"Cache hit for key: {key}")
         return value
 
     def set(self, key: str, value: Any, ttl=30) -> None:
         self._data[key] = (time.monotonic() + ttl, value)
-        self.logger.info(f"Cache set for key: {key}")
+#         self.logger.info(f"Cache set for key: {key}")
 
     def invalidate(self, prefix: str = "") -> None:
-        self.logger.info(f"Cache invalidate for prefix: {prefix}")
+#         self.logger.info(f"Cache invalidate for prefix: {prefix}")
         for key in [k for k in self._data if k.startswith(prefix)]:
             del self._data[key]
 

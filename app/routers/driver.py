@@ -7,7 +7,7 @@ from app.cache import CacheDep
 from app.exceptions import BusinessException, ErrorSchema
 from app.responsedoc import ResponseDoc
 from app.schemas.driver import DriverCreate, DriverRead, DriverUpdate, RatingDelta
-from app.schemas.race import RaceRead
+from app.schemas.race import RaceRead, RaceReadShort
 from app.security import Depends, current_user
 
 (current_user)
@@ -90,6 +90,19 @@ async def get_all_races(
     res = await driver_repo.get_driver_races(driver_id, page)
     cache.set(f"drivers_{driver_id}_races_page{page}", res)
     return res
+
+
+@driver_router.get("/{driver_id}/races/unregistered", response_model=list[RaceReadShort], responses=ResponseDoc()
+                   .not_found_404()
+                   .get_dict())
+async def get_unregistered_races(
+        driver_repo: DriverRepoDep,
+        driver_id: int,
+) -> list[RaceReadShort]:
+    res = await driver_repo.get_races_available_for_registration(driver_id)
+    return res
+
+
 
 
 @driver_router.post(

@@ -11,6 +11,16 @@ const warning = (message: string) => open(message, 'orange')
 const success = (message: string) => open(message, 'green')
 const info = (message: string) => open(message, 'gray')
 
+
+const catchApiError = <T>(response: ApiResponse<T>) => {
+  if (response.error) {
+    error(response.error.message)
+  }
+  if (response.raw.status === 405) {
+    error("Method not allowed")
+  }
+}
+
 const open = (message: string, color: ToastColorType = 'gray') => {
   toastColor.value = color;
   text.value = message;
@@ -25,6 +35,7 @@ defineExpose({
   warning,
   success,
   info,
+  catchApiError
 })
 </script>
 

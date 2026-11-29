@@ -7,7 +7,8 @@ const { clearToken, isAuthorized} = useToken();
 
 
 <div class="profile-box">
-  <NuxtLink to="/"><button>Main</button></NuxtLink>
+  <NuxtLink to="/races"><button>Races</button></NuxtLink>
+  <NuxtLink to="/drivers"><button>Drivers</button></NuxtLink>
 <div v-if="isAuthorized" >authorized <button @click="clearToken">Sign out</button></div>
   <div v-else>Not authorized <NuxtLink to="/auth"><button>login / signup</button></NuxtLink></div>
 </div>

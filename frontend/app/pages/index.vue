@@ -3,7 +3,8 @@
 </script>
 
 <template>
-  1234
+  <NuxtLink to="/races"><button>Races</button></NuxtLink>
+  <NuxtLink to="/drivers"><button>Drivers</button></NuxtLink>
 </template>
 
 <style scoped>

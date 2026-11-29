@@ -4,10 +4,10 @@ from fastapi import APIRouter, Query
 from starlette import status
 
 from app.cache import CacheDep
-from app.exceptions import BusinessException, ErrorSchema
+from app.exceptions import BusinessException
 from app.responsedoc import ResponseDoc
-from app.schemas.driver import DriverRead, DriverInRace
-from app.schemas.race import RaceRead, RaceCreate, RaceUpdate, DriverRegistration
+from app.schemas.driver import DriverRead, DriverInRace, DriverReadShort
+from app.schemas.race import RaceRead, RaceCreate, RaceUpdate
 from app.security import Depends, current_user
 
 (current_user)
@@ -16,7 +16,8 @@ from app.services.race_repository import RaceRepoDep
 race_router = APIRouter(prefix="/api/races", tags=["Races"])
 
 
-@race_router.post("", status_code=status.HTTP_201_CREATED, response_model=RaceRead, dependencies=[Depends(current_user)],
+@race_router.post("", status_code=status.HTTP_201_CREATED, response_model=RaceRead,
+                  dependencies=[Depends(current_user)],
                   responses=ResponseDoc().not_authorized_401().method_not_allowed_405().get_dict())
 async def create(body: RaceCreate, race_repo: RaceRepoDep) -> RaceRead:
     return await race_repo.add(body)
@@ -32,7 +33,8 @@ async def get_all(race_repo: RaceRepoDep, cache: CacheDep, page: Annotated[int, 
     return res
 
 
-@race_router.delete("", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(current_user)], responses=ResponseDoc()
+@race_router.delete("", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(current_user)],
+                    responses=ResponseDoc()
                     .not_authorized_401()
                     .method_not_allowed_405()
                     .get_dict(), )
@@ -92,7 +94,18 @@ async def get_all_drivers(
     return res
 
 
-@race_router.post("/{race_id}/drivers", status_code=status.HTTP_201_CREATED, response_model=DriverInRace,
+@race_router.get("/{race_id}/drivers/unregistered", response_model=list[DriverReadShort], responses=ResponseDoc()
+                 .not_found_404()
+                 .get_dict(), )
+async def get_all_drivers(
+        race_repo: RaceRepoDep,
+        race_id: int,
+) -> list[DriverReadShort]:
+    res = await race_repo.get_driver_available_for_registration(race_id)
+    return res
+
+
+@race_router.post("/{race_id}/drivers/{driver_id}", status_code=status.HTTP_201_CREATED, response_model=DriverInRace,
                   responses=ResponseDoc()
                   .not_found_404()
                   .not_authorized_401()
@@ -101,11 +114,11 @@ async def get_all_drivers(
                   .get_dict(), dependencies=[Depends(current_user)])
 async def register_driver(
         race_id: int,
-        body: DriverRegistration,
+        driver_id: int,
         race_repo: RaceRepoDep,
 
 ) -> DriverInRace:
-    return await race_repo.register_driver(race_id, body.driver_id)
+    return await race_repo.register_driver(race_id, driver_id)
 
 
 @race_router.delete("/{race_id}/drivers/{driver_id}", status_code=status.HTTP_204_NO_CONTENT, responses=ResponseDoc()

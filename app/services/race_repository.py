@@ -10,7 +10,7 @@ from app.exceptions import BusinessException, ErrorCode
 from app.models.driver_in_race_model import DriverInRaceModel
 from app.models.driver_model import DriverModel
 from app.models.race_model import RaceModel
-from app.schemas.driver import DriverInRace, DriverRead
+from app.schemas.driver import DriverInRace, DriverRead, DriverReadShort
 from app.schemas.race import RaceRead, RaceCreate, RaceUpdate
 from app.services.repository import AbstractAsyncRepository, AsyncRepository
 
@@ -30,6 +30,9 @@ class AbstractRaceRepository(AbstractAsyncRepository[RaceModel, RaceCreate, Race
     async def get_drivers_in_race(self, race_id: int, page: int) -> list[DriverRead]:
         pass
 
+    @abstractmethod
+    async def get_driver_available_for_registration(self, race_id: int) -> list[DriverReadShort]:
+        pass
 
 class RaceRepository(AbstractRaceRepository, AsyncRepository):
     def __init__(self, db: DbSessionDep, logger: LoggerDep, api_config: ApiConfigDep) -> None:
@@ -90,6 +93,18 @@ class RaceRepository(AbstractRaceRepository, AsyncRepository):
         drivers = result.scalars().unique().all()
 
         return [DriverRead.model_validate(driver) for driver in drivers]
+
+
+    async def get_driver_available_for_registration(self, race_id: int) -> list[DriverReadShort]:
+        if await self.db.get(RaceModel, race_id) is None:
+            raise BusinessException.not_found(DriverModel)
+        stmt = select(DriverModel).where(
+            ~DriverModel.race_registrations.any(DriverInRaceModel.race_id == race_id)
+        )
+        result = await self.db.execute(stmt)
+        drivers = result.scalars().unique().all()
+
+        return [DriverReadShort.model_validate(driver) for driver in drivers]
 
 
 RaceRepoDep = Annotated[AbstractRaceRepository, Depends(RaceRepository)]

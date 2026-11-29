@@ -24,8 +24,8 @@ class RaceRead(RaceCreate):
 
     id: int
 
-
-class DriverRegistration(BaseModel):
+class RaceReadShort(BaseModel):
     model_config = ConfigDict(from_attributes=True)
+    id: int
+    name: str = Field(min_length=1, max_length=255)
 
-    driver_id: int

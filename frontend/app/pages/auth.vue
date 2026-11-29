@@ -15,18 +15,12 @@ const userPost = computed(() => ({login: username.value, password: password.valu
 
 const login = async () => {
   const res = await api.auth.login(userPost.value)
-  if (res.error) {
-    console.log(res.error)
-    console.log(userPost)
-
-    toast.value?.open(res.error.message)
-  }
+  toast.value?.catchApiError(res)
 }
 const register = async () => {
   const res = await api.auth.register(userPost.value)
-  if (res.error) {
-    toast.value?.error(res.error.message)
-  }
+  toast.value?.catchApiError(res)
+
 }
 
 const handleSubmit = async (e: SubmitEvent) => {
@@ -36,18 +30,16 @@ const handleSubmit = async (e: SubmitEvent) => {
       ? await api.auth.register(userPost.value)
       : await api.auth.login(userPost.value)
 
-  if (res.error) {
-    toast.value?.error(res.error.message)
-  }
+  toast.value?.catchApiError(res)
 }
 </script>
 
 <template>
   <div v-if="isAuthorized" class="form">
     <h1>You are already logged in</h1>
-    <NuxtLink to="/">
-      <button>Main</button>
-    </NuxtLink>
+    <NuxtLink to="/races"><button>Races</button></NuxtLink>
+    <NuxtLink to="/drivers"><button>Drivers</button></NuxtLink>
+
   </div>
   <form v-else class="form" @submit.prevent="handleSubmit">
     <h1>Login / Sign up</h1>

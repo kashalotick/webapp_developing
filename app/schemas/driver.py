@@ -50,3 +50,9 @@ class DriverInRace(BaseModel):
 
 class RatingDelta(BaseModel):
     delta: int = Field(ge=-100, le=100)
+
+
+class DriverReadShort(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    name: str
