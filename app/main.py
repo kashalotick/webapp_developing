@@ -8,7 +8,6 @@ from starlette import status
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
-from app.cache import get_cache
 from app.db import Base, engine
 from app.models import *  # noqa
 from app.exceptions import BusinessException, error_status_code_map, ErrorSchema
@@ -17,13 +16,14 @@ from app.routers.auth import auth_router
 from app.routers.driver import driver_router
 from app.routers.race import race_router
 
-from app.deps import get_logger, forbid_writes_if_read_only
 
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s %(levelname)s [%(name)s] %(message)s",
 )
 logging.getLogger("uvicorn.access").disabled = True
+
+logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     async with engine.begin() as conn:
@@ -52,12 +52,12 @@ app.include_router(auth_router)
 # app.include_router(client_router)
 
 
+# TODO: exception_handler for 405 error
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(
         request: Request,
         exc: RequestValidationError,
 ) -> JSONResponse:
-    logger = get_logger().getChild(__name__)
 
     details = []
     for err in exc.errors():
@@ -85,7 +85,6 @@ async def business_exception_handler(
         request: Request,
         exc: BusinessException,
 ) -> JSONResponse:
-    logger = get_logger().getChild(__name__)
     status_code = error_status_code_map[exc.error_code]
     logger.warning(
         "%s %s -> %d %s: %s",
@@ -96,14 +95,3 @@ async def business_exception_handler(
         content=ErrorSchema(code=exc.error_code.name, message=exc.message).model_dump(),
     )
 
-
-SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
-@app.middleware("http")
-async def invalidate_on_write(request: Request, call_next):
-    logger = get_logger()
-    cache = get_cache(logger)
-    response = await call_next(request)
-    if request.method not in SAFE_METHODS and response.status_code < 400:
-        cache.invalidate("drivers")
-        cache.invalidate("races")
-    return response

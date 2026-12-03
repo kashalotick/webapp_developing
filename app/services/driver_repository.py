@@ -1,11 +1,9 @@
 ﻿from abc import ABC, abstractmethod
 from typing import Annotated
-from unittest import result
 
 from fastapi import Depends
 from sqlalchemy import update, select, func
 
-from app.api_config import ApiConfigDep
 from app.db import DbSessionDep
 from app.exceptions import BusinessException
 from app.models.driver_in_race_model import DriverInRaceModel
@@ -15,7 +13,6 @@ from app.schemas.driver import DriverRead, DriverCreate, DriverUpdate
 from app.schemas.race import RaceRead, RaceReadShort
 from app.services.repository import AbstractAsyncRepository, AsyncRepository
 
-from app.deps import LoggerDep
 
 class AbstractDriverRepository(AbstractAsyncRepository[DriverModel, DriverCreate, DriverUpdate, DriverRead], ABC):
 
@@ -34,10 +31,10 @@ class AbstractDriverRepository(AbstractAsyncRepository[DriverModel, DriverCreate
 
 class DriverRepository(AbstractDriverRepository, AsyncRepository):
 
-    def __init__(self, db: DbSessionDep, logger: LoggerDep, api_config: ApiConfigDep) -> None:
-        super().__init__(db, DriverModel, DriverRead, logger, api_config)
+    def __init__(self, db: DbSessionDep) -> None:
+        super().__init__(db, DriverModel, DriverRead)
         self.db = db
-        self.logger = logger.getChild(type(self).__name__)
+        self.logger = self.logger.getChild(type(self).__name__)
 
 
     async def change_rating(self, driver_id: int, delta: int) -> None | DriverRead:

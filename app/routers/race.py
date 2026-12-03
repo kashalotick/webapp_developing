@@ -3,14 +3,12 @@
 from fastapi import APIRouter, Query
 from starlette import status
 
-from app.cache import CacheDep
 from app.exceptions import BusinessException
 from app.responsedoc import ResponseDoc
 from app.schemas.driver import DriverRead, DriverInRace, DriverReadShort
 from app.schemas.race import RaceRead, RaceCreate, RaceUpdate
 from app.security import Depends, current_user
 
-(current_user)
 from app.services.race_repository import RaceRepoDep
 
 race_router = APIRouter(prefix="/api/races", tags=["Races"])
@@ -24,12 +22,8 @@ async def create(body: RaceCreate, race_repo: RaceRepoDep) -> RaceRead:
 
 
 @race_router.get("", response_model=list[RaceRead])
-async def get_all(race_repo: RaceRepoDep, cache: CacheDep, page: Annotated[int, Query(ge=1)] = 1) -> list[RaceRead]:
-    c_data = cache.get(f"races_page{page}")
-    if c_data:
-        return c_data
+async def get_all(race_repo: RaceRepoDep, page: Annotated[int, Query(ge=1)] = 1) -> list[RaceRead]:
     res = await race_repo.get_all(page)
-    cache.set(f"races_page{page}", res)
     return res
 
 
@@ -82,15 +76,10 @@ async def delete_by_id(race_id: int, race_repo: RaceRepoDep) -> None:
                  .get_dict(), )
 async def get_all_drivers(
         race_repo: RaceRepoDep,
-        cache: CacheDep,
         race_id: int,
         page: Annotated[int, Query(ge=1)] = 1
 ) -> list[DriverRead]:
-    c_data = cache.get(f"races_{race_id}_drivers_page{page}")
-    if c_data:
-        return c_data
     res = await race_repo.get_drivers_in_race(race_id, page)
-    cache.set(f"races_{race_id}_drivers_page{page}", res)
     return res
 
 

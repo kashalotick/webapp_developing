@@ -6,8 +6,6 @@ from pydantic import BaseModel
 from sqlalchemy import select, update, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api_config import ApiConfig
-
 ModelType = TypeVar("ModelType")
 CreateSchemaType = TypeVar("CreateSchemaType", bound=BaseModel)
 UpdateSchemaType = TypeVar("UpdateSchemaType", bound=BaseModel)
@@ -45,18 +43,16 @@ class AsyncRepository(
             db: AsyncSession,
             model: Type[ModelType],
             read_schema: Type[ReadSchemaType],
-            logger: logging.Logger,
-            api_config: ApiConfig,
     ) -> None:
         self.db = db
         self.model = model
         self.read_schema = read_schema
-        self.logger = logger.getChild(type(self).__name__)
-        self.api_config = api_config
+        self.logger = logging.getLogger(type(self).__name__)
+        self.page_size = 10
 
 
     def page(self, page: int) -> tuple[int, int]:
-        limit = self.api_config.page_size
+        limit = self.page_size
         offset = (page - 1) * limit
         return limit, offset
 

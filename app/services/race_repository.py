@@ -4,7 +4,6 @@ from typing import Annotated
 from fastapi import Depends
 from sqlalchemy import select
 
-from app.api_config import ApiConfigDep
 from app.db import DbSessionDep
 from app.exceptions import BusinessException, ErrorCode
 from app.models.driver_in_race_model import DriverInRaceModel
@@ -14,7 +13,6 @@ from app.schemas.driver import DriverInRace, DriverRead, DriverReadShort
 from app.schemas.race import RaceRead, RaceCreate, RaceUpdate
 from app.services.repository import AbstractAsyncRepository, AsyncRepository
 
-from app.deps import LoggerDep
 
 
 class AbstractRaceRepository(AbstractAsyncRepository[RaceModel, RaceCreate, RaceUpdate, RaceRead], ABC):
@@ -35,10 +33,10 @@ class AbstractRaceRepository(AbstractAsyncRepository[RaceModel, RaceCreate, Race
         pass
 
 class RaceRepository(AbstractRaceRepository, AsyncRepository):
-    def __init__(self, db: DbSessionDep, logger: LoggerDep, api_config: ApiConfigDep) -> None:
-        super().__init__(db, RaceModel, RaceRead, logger, api_config)
+    def __init__(self, db: DbSessionDep) -> None:
+        super().__init__(db, RaceModel, RaceRead)
         self.db = db
-        self.logger = logger.getChild(type(self).__name__)
+        self.logger = self.logger.getChild(type(self).__name__)
 
     async def _get_registration_or_none(self, race_id: int, driver_id: int) -> DriverInRaceModel | None:
         race = await self.db.get(RaceModel, race_id)

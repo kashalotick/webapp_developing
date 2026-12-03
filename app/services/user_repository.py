@@ -6,9 +6,7 @@ from fastapi import Depends
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from app.api_config import ApiConfigDep
 from app.db import DbSessionDep
-from app.deps import LoggerDep
 from app.exceptions import BusinessException, ErrorCode
 from app.models.user_model import UserModel
 from app.schemas.user import UserPost, UserRead
@@ -26,8 +24,9 @@ class AbstractUserRepository(AbstractAsyncRepository[UserModel, UserPost, UserPo
 
 
 class UserRepository(AbstractUserRepository, AsyncRepository):
-    def __init__(self, db: DbSessionDep, logger: LoggerDep, api_config: ApiConfigDep) -> None:
-        super().__init__(db, UserModel, UserRead, logger, api_config)
+    def __init__(self, db: DbSessionDep) -> None:
+        super().__init__(db, UserModel, UserRead)
+        self.logger = self.logger.getChild(type(self).__name__)
 
     async def register(self, cred: UserPost) -> UserRead:
         hashed_password = bcrypt.hashpw(cred.password.encode(), bcrypt.gensalt())
